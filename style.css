@@ -808,3 +808,15 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 .uchip.mine{position:relative;background:linear-gradient(#fffaf0,#ffeef7)}
 .uchip.mine .del{position:absolute;right:calc(var(--u)*-8);top:calc(var(--u)*-8);width:calc(var(--u)*34);height:calc(var(--u)*34);border-radius:50%;background:#fff;border:calc(var(--u)*2) solid #e7b9c9;color:#c25485;font-style:normal;font-size:calc(var(--u)*18);display:flex;align-items:center;justify-content:center}
 .uchip.add{border-style:dashed!important;background:#fffdf8}
+
+/* ===== 12/7：新小物、貓咪表情 ===== */
+.sprite .dollbox img.pa-fx,.pd-stage img.pa-fx{position:absolute;max-width:none}
+.sitem{position:relative}
+.snew{position:absolute;top:calc(var(--u)*6);right:calc(var(--u)*6);font-style:normal;font-size:calc(var(--u)*18);color:#fff;background:#f07aa8;border-radius:999px;padding:0 calc(var(--u)*10);z-index:2}
+.pd-mode{display:flex;gap:calc(var(--u)*10);z-index:3}
+.pd-mode button{flex:1;border-radius:999px;font:inherit;font-size:calc(var(--u)*24);background:#f6e7d4;color:#7a4a2a;border:none}
+.pd-mode button.on{background:linear-gradient(#ffb3d1,#f07aa8);color:#fff}
+.pd-opt.fx{gap:1px;padding:calc(var(--u)*2)}
+.pd-opt.fx img{max-width:48%}
+.pd-opts .pd-opt span{font-size:calc(var(--u)*16)}
+.pd-opt.fx,.pd-mode~.pd-opts .pd-opt{width:calc(var(--u)*46);height:calc(var(--u)*46)}

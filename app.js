@@ -7,7 +7,7 @@ const IMG = Object.assign({
   starA: 'img/star_a.webp', starB: 'img/star_b.webp', bearHappy: 'img/bear_happy.webp', bearWow: 'img/bear_wow.webp',
   bearThink: 'img/bear_think.webp', avatar: 'img/avatar.webp', bearBody: 'img/bear_body.webp', gate: 'img/gate.webp', frameWide: 'img/frame_wide.webp', frameCard: 'img/frame_card.webp', hallChinese: 'img/hall_chinese.webp', hallScience: 'img/hall_science.webp', hallMarket: 'img/hall_market.webp', boss: 'img/boss.webp', forest: 'img/forest.webp', mathMap: 'img/mathmap.webp', music: 'img/music_stage.webp', shopBg: 'img/shop_bg.webp', homeBg: 'img/home_bg.webp', badgeBg: 'img/badge_bg.webp', statusBg: 'img/status_bg.webp'
 }, window.INLINE_IMG || {});
-const AV = '11131200'; const vq = u => (u && !String(u).startsWith('data:')) ? u + '?v=' + AV : u;
+const AV = '12071028'; const vq = u => (u && !String(u).startsWith('data:')) ? u + '?v=' + AV : u;
 Object.keys(IMG).forEach(k => { IMG[k] = vq(IMG[k]); });
 // 道具小圖示（img/icon/）
 const icon = (n, cls = 'ic') => `<img class="${cls}" src="${vq('img/icon/' + n + '.webp')}" alt="">`;
@@ -380,7 +380,8 @@ const spriteAnimal = names => names.includes('turn_0') ? 'bunny' : String(names[
 const curEquip = () => (typeof S !== 'undefined' && S && S.equip) || {};
 const wearing = eq => !!(eq.hat || eq.cape || eq.wand);
 // 商店縮圖：有原畫的就顯示「自己的動物穿上它」
-function itemThumb(cat, id) { const an = (KID && KID.animal) || 'bunny'; return (DOLL_HAS[an] || []).includes(cat) ? dollURL(an, id) : shopURL(id); }
+const hasArt = (an, cat, id) => (DOLL_HAS[an] || []).includes(cat) && +String(id).split('_')[1] < 10;
+function itemThumb(cat, id) { const an = (KID && KID.animal) || 'bunny'; return hasArt(an, cat, id) ? dollURL(an, id) : shopURL(id); }
 /* ---------- 紙娃娃：動物＋顏色＋頭飾／眼鏡／背飾 ---------- */
 // 顏色 0~3 對應 img/paper/{動物}_{n}.webp；配件疊在固定位置（%，以 420×520 畫布為準）
 const PAPER_POS = { cat: { eyeY: 47.5, gw: 40, headY: 25.4 }, bunny: { eyeY: 43.5, gw: 34, headY: 20.8 }, panda: { eyeY: 46, gw: 40, headY: 31.2 }, fawn: { eyeY: 50, gw: 40, headY: 30.2 }, shiba: { eyeY: 47, gw: 40, headY: 24.8 }, penguin: { eyeY: 44, gw: 40, headY: 31.4 } };
@@ -395,6 +396,15 @@ const paperCount = an => an === 'cat' ? 4 : 8;   // 貓咪 4 色，其他動物 
 const colorName = (an, i) => (an === 'cat' ? CAT_COLORS : PAPER_COLORS)[i] || '';
 const paperURL = (an, c) => vq(`img/paper/${an}_${c || 0}.webp`);
 const accURL = n => vq(`img/paper/acc_${n}.webp`);
+// 貓咪表情：眼睛、嘴巴各 10 種（用沒有五官的身體再疊上去）
+const CAT_FACE = {"0": {"eye": [[[32.75, 34.88, 13.81, 18.15], [53.39, 34.8, 14.0, 18.15]], [[32.75, 34.88, 13.81, 18.15], [53.39, 34.8, 14.0, 18.15]], [[32.75, 34.88, 13.45, 18.15], [55.61, 34.8, 11.8, 18.15]], [[34.41, 34.88, 12.16, 18.15], [53.39, 34.8, 14.0, 18.15]], [[32.75, 34.88, 13.81, 18.15], [53.39, 34.8, 14.0, 18.15]], [[32.75, 34.88, 13.64, 18.15], [53.39, 34.8, 14.0, 18.15]], [[32.75, 34.88, 13.81, 18.15], [53.39, 34.8, 14.0, 18.15]], [[32.75, 34.88, 13.81, 18.15], [53.39, 34.8, 14.0, 18.15]], [[32.75, 34.88, 13.81, 18.15], [53.58, 34.8, 13.81, 18.15]], [[32.75, 34.88, 13.81, 18.15], [53.39, 34.8, 14.0, 18.15]]], "mouth": [[42.54, 43.37, 14.37, 16.22], [28.85, 41.08, 28.0, 16.22], [29.41, 42.41, 28.0, 16.22], [30.65, 43.25, 24.13, 16.22], [30.25, 42.18, 25.06, 16.22], [31.13, 42.84, 27.09, 16.22], [32.5, 43.3, 30.03, 16.22], [34.24, 42.44, 26.71, 16.22], [31.81, 43.46, 29.29, 16.22], [33.37, 42.63, 34.63, 16.22]]}, "1": {"eye": [[[28.25, 29.46, 19.62, 29.69], [52.76, 29.31, 20.18, 29.69]], [[28.29, 29.46, 20.45, 29.69], [52.53, 29.31, 20.45, 29.69]], [[28.33, 29.46, 20.73, 29.69], [52.01, 29.31, 20.45, 29.69]], [[28.09, 29.46, 17.96, 29.69], [52.05, 29.31, 20.73, 29.69]], [[28.14, 29.46, 21.0, 29.69], [52.09, 29.31, 20.73, 29.69]], [[28.17, 29.46, 21.0, 29.69], [52.13, 29.31, 20.73, 29.69]], [[28.22, 29.46, 20.73, 29.69], [51.89, 29.31, 21.0, 29.69]], [[28.25, 29.46, 20.73, 29.69], [51.93, 29.31, 20.73, 29.69]], [[28.57, 29.46, 20.18, 29.69], [52.53, 29.31, 20.45, 29.69]], [[28.34, 29.46, 20.73, 29.69], [52.01, 29.31, 20.73, 29.69]]], "mouth": [[25.63, 43.55, 35.65, 25.0], [19.77, 42.25, 43.94, 25.0], [22.45, 43.26, 40.63, 25.0], [21.63, 43.47, 35.38, 25.0], [16.04, 43.27, 42.28, 25.0], [17.24, 43.51, 43.94, 25.0], [19.41, 43.59, 40.9, 25.0], [18.24, 42.29, 48.92, 25.0], [26.37, 43.7, 35.93, 25.0], [18.35, 43.09, 56.66, 25.0]]}, "2": {"eye": [[[27.41, 29.86, 22.35, 29.42], [50.82, 29.71, 22.04, 29.42]], [[27.21, 29.86, 22.96, 29.42], [49.69, 29.71, 23.27, 29.42]], [[27.31, 29.86, 22.66, 29.42], [49.81, 29.71, 22.96, 29.42]], [[27.11, 29.86, 23.27, 29.42], [49.91, 29.71, 20.21, 29.42]], [[27.21, 29.86, 22.96, 29.42], [49.7, 29.71, 23.27, 29.42]], [[27.31, 29.86, 22.96, 29.42], [49.81, 29.71, 22.96, 29.42]], [[27.41, 29.86, 22.96, 29.42], [49.91, 29.71, 22.96, 29.42]], [[27.21, 29.86, 19.9, 29.42], [50.62, 29.71, 22.35, 29.42]], [[27.31, 29.86, 22.66, 29.42], [49.81, 29.71, 22.96, 29.42]], [[27.12, 29.86, 20.82, 29.42], [52.05, 29.71, 20.82, 29.42]]], "mouth": [[31.97, 42.09, 29.69, 26.7], [15.21, 42.05, 45.92, 26.7], [15.33, 41.93, 47.45, 26.7], [16.85, 41.92, 39.5, 26.7], [11.87, 41.22, 46.84, 26.7], [19.52, 41.94, 41.33, 26.7], [13.88, 41.9, 56.02, 26.7], [23.37, 41.9, 44.7, 26.7], [22.21, 41.94, 40.41, 26.7], [16.27, 42.1, 56.02, 26.7]]}, "3": {"eye": [[[28.52, 27.25, 21.07, 31.31], [52.02, 27.25, 21.35, 31.31]], [[28.57, 27.25, 21.07, 31.31], [52.05, 27.25, 21.35, 31.31]], [[28.6, 27.25, 21.07, 31.31], [52.09, 27.25, 21.35, 31.31]], [[28.64, 27.25, 21.07, 31.31], [52.12, 27.25, 21.35, 31.31]], [[28.67, 27.25, 21.07, 31.31], [52.15, 27.25, 21.07, 31.31]], [[28.42, 27.25, 21.35, 31.31], [52.19, 27.25, 21.07, 31.31]], [[28.46, 27.25, 21.35, 31.31], [52.5, 27.25, 20.79, 31.31]], [[28.49, 27.25, 21.35, 31.31], [52.25, 27.25, 21.07, 31.31]], [[28.54, 27.25, 21.07, 31.31], [52.02, 27.25, 21.35, 31.31]], [[28.57, 27.25, 21.07, 31.31], [52.05, 27.25, 21.35, 31.31]]], "mouth": [[32.34, 38.29, 28.93, 27.91], [17.91, 36.07, 44.66, 27.91], [20.03, 37.63, 42.42, 27.91], [21.97, 37.75, 35.11, 27.91], [14.64, 36.08, 43.27, 27.91], [16.25, 37.62, 45.23, 27.91], [20.45, 37.61, 46.07, 27.91], [24.69, 36.14, 44.95, 27.91], [25.47, 37.7, 41.86, 27.91], [26.08, 35.9, 51.69, 27.91]]}};
+const hasFace = (an, look) => an === 'cat' && look && ((look.eye !== undefined && look.eye !== '' && look.eye !== null) || (look.mouth !== undefined && look.mouth !== '' && look.mouth !== null));
+const faceURL = (c, f) => vq(`img/paper/face/${c || 0}_${f}.webp`);
+function faceHTML(look) {
+  const c = look.c || 0, F = CAT_FACE[c] || CAT_FACE[0], e = +(look.eye === '' || look.eye == null ? 0 : look.eye), m = +(look.mouth === '' || look.mouth == null ? 0 : look.mouth);
+  const im = (src, b) => `<img class="pa-fx" src="${src}" alt="" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%">`;
+  return im(faceURL(c, `e${e}L`), F.eye[e][0]) + im(faceURL(c, `e${e}R`), F.eye[e][1]) + im(faceURL(c, `m${m}`), F.mouth[m]);
+}
 const kidLook = k => (k && k.look && typeof k.look === 'object') ? k.look : null;
 const kidImg = k => kidLook(k) ? paperURL(k.animal || 'bunny', kidLook(k).c) : animalImg(k && k.animal);
 function lookHTML(an, look, hideHead) {
@@ -405,12 +415,14 @@ function lookHTML(an, look, hideHead) {
 }
 function dollHTML(an, eq, look) {
   const D = DOLL[an] || DOLL.bunny, has = DOLL_HAS[an] || [];
-  const hat = eq.hat && has.includes('hat') ? eq.hat : '', cape = eq.cape && has.includes('cape') ? eq.cape : '';
+  const hat = eq.hat && hasArt(an, 'hat', eq.hat) ? eq.hat : '', cape = eq.cape && hasArt(an, 'cape', eq.cape) ? eq.cape : '';
   const head = hat || cape || 'base', body = cape || hat || 'base';
-  const src = f => f === 'base' && look ? paperURL(an, look.c) : dollURL(an, f);
+  const custom = hasFace(an, look);
+  const src = f => f === 'base' && look ? (custom ? vq(`img/paper/cat_${look.c || 0}_blank.webp`) : paperURL(an, look.c)) : dollURL(an, f);
   let h = look && look.back ? `<img class="pa pa-back" src="${accURL(look.back)}" alt="">` : '';
   if (head === body) h += `<img class="dl" src="${src(head)}" alt="">`;
   else h += `<img class="dl" src="${src(body)}" alt="" style="clip-path:inset(${D.neck}% 0 0 0)"><img class="dl" src="${src(head)}" alt="" style="clip-path:inset(0 0 ${(100 - D.neck).toFixed(1)}% 0)">`;
+  if (custom) h += faceHTML(look);
   if (look) h += lookHTML(an, look, !!(hat || eq.hat));
   if (eq.cape && !cape) h += `<img class="dl-cape" src="${shopURL(eq.cape)}" alt="" style="top:${D.neck - 2}%">`;
   if (eq.hat && !hat) { const pp = PAPER_POS[an] || PAPER_POS.bunny; h += `<img class="dl-hat" src="${shopURL(eq.hat)}" alt="" style="top:${pp.headY}%">`; } // 沒有原畫的動物：披風疊在身上
@@ -1055,9 +1067,9 @@ function finishGeneric(o) {
 /* ---------- 甜點單元地圖（數學） ---------- */
 const MATH_NODES = [
   { label: '10000以內的數', units: ['10000以內的數'], xy: [315, 935] }, { label: '四位數的加減', units: ['四位數的加減'], xy: [575, 925] },
-  { label: '長度與圓', units: ['長度（公分與毫米）', '圓'], xy: [860, 862] }, { label: '乘法', units: ['乘法'], xy: [1100, 755] },
+  { label: '長度圓角度', key: '長度與圓', units: ['長度（公分與毫米）', '圓', '角度'], xy: [860, 862] }, { label: '乘法', units: ['乘法'], xy: [1100, 755] },
   { label: '除法', units: ['除法'], xy: [1025, 600] }, { label: '分數', units: ['分數'], xy: [745, 565] }, { label: '時間', units: ['時間'], xy: [440, 545] },
-  { label: '容量與重量', units: ['容量與重量'], xy: [425, 385] }, { label: '面積與小數', units: ['面積', '小數'], xy: [690, 340] }, { label: '兩步驟應用題', units: ['兩步驟應用題'], xy: [960, 340] }
+  { label: '容量與重量', units: ['容量與重量', '重量'], xy: [425, 385] }, { label: '面積與小數', units: ['面積', '小數'], xy: [690, 340] }, { label: '兩步驟應用題', units: ['兩步驟應用題'], xy: [960, 340] }
 ];
 function buildMathMap() {
   const s = screen('mathmap', 'mathMap');
@@ -1065,16 +1077,17 @@ function buildMathMap() {
   const title = el('div', 'gatesub', s, '甜點單元地圖'); title.style.top = '2%';
   const nodes = MATH_NODES.map((n, i) => { const b = btn(s, 'mnode', n.xy[0] - 68, n.xy[1] - 52, 136, 104, () => openNode(i), n.label); return b; });
   const castle = btn(s, 'mnode castle', 1110, 120, 160, 150, () => openNode(10), '數學大挑戰');
-  function starsOf(i) { if (i === 10) return (S.unitStars || {})['數學|大挑戰'] || 0; return (S.unitStars || {})['數學|' + MATH_NODES[i].label] || 0; }
-  function unlocked(i) { return i === 0 || starsOf(i - 1) > 0; }
+  function starsOf(i) { if (i === 10) return (S.unitStars || {})['數學|大挑戰'] || 0; return (S.unitStars || {})['數學|' + (MATH_NODES[i].key || MATH_NODES[i].label)] || 0; }
+  function unlocked(i) { return true; }
+  const castleOpen = () => MATH_NODES.filter((n, i) => starsOf(i) > 0).length >= 5;
   function refresh() {
     nodes.forEach((b, i) => { const st = starsOf(i), ok = unlocked(i); b.classList.toggle('locked', !ok); b.innerHTML = `<b>${i + 1}</b><span>${esc(MATH_NODES[i].label)}</span><small>${ok ? (st ? starStr(st) : '☆☆☆') : ICON.lock}</small>`; });
-    const ok = starsOf(9) > 0; castle.classList.toggle('locked', !ok); castle.innerHTML = `<span>數學大挑戰</span><small>${ok ? (starsOf(10) ? starStr(starsOf(10)) : '全部單元混合') : ICON.lock + ' 完成第 10 關開放'}</small>`;
+    const ok = castleOpen(); castle.classList.toggle('locked', !ok); castle.innerHTML = `<span>數學大挑戰</span><small>${ok ? (starsOf(10) ? starStr(starsOf(10)) : '全部單元混合') : ICON.lock + ' 完成任 5 關開放'}</small>`;
   }
   function openNode(i) {
     if (i < 10 && !unlocked(i)) { toast('先完成前一關，才能挑戰這一關喔！'); return; }
-    if (i === 10 && starsOf(9) === 0) { toast('完成第 10 關，城堡大門就會打開！'); return; }
-    const st = i === 10 ? { name: '數學大挑戰', diffs: [2, 3, 4, 5], unlock: 1, bonus: 100, stars: 3, key: '數學|大挑戰' } : { name: MATH_NODES[i].label, diffs: [1, 2, 3, 4, 5], units: MATH_NODES[i].units, unlock: 1, bonus: 40, stars: 2, key: '數學|' + MATH_NODES[i].label };
+    if (i === 10 && !castleOpen()) { toast('任選 5 個單元拿到星星，城堡大門就會打開！'); return; }
+    const st = i === 10 ? { name: '數學大挑戰', diffs: [2, 3, 4, 5], unlock: 1, bonus: 100, stars: 3, key: '數學|大挑戰' } : { name: MATH_NODES[i].label, diffs: [1, 2, 3, 4, 5], units: MATH_NODES[i].units, unlock: 1, bonus: 40, stars: 2, key: '數學|' + (MATH_NODES[i].key || MATH_NODES[i].label) };
     go('bakery'); bakeryUI.startRound(st);
   }
   onShow.mathmap = refresh;
@@ -1412,6 +1425,9 @@ const SHOP = {
   cape: { name: '披風', slot: '披風', items: mkItems('cape', [['星星魔法披風', 150], ['櫻花瓣披風', 150], ['草莓毛毛披風', 170], ['雲朵月亮披風', 170], ['愛心蕾絲披風', 160], ['彩虹糖果披風', 180], ['綠葉鈴蘭披風', 160], ['公主皇冠披風', 220], ['糖果條紋披風', 180], ['紫花花瓣披風', 170]]) },
   wand: { name: '法杖', slot: '法杖', items: mkItems('wand', [['胡蘿蔔法杖', 120], ['拐杖糖法杖', 140], ['閃亮星星法杖', 180], ['紫陽花法杖', 150], ['愛心皇冠法杖', 220], ['月亮兔兔法杖', 180], ['莓果籃法杖', 160], ['星星藥水法杖', 170], ['兔兔水晶球法杖', 200], ['杯子蛋糕法杖', 160]]) }
 };
+// 棉花的魔法小舖新品（第 11 件起）：沒有原畫，直接疊在角色身上
+const NEW_GEAR = {"hat": [["星星翅膀帽", 160], ["粉紅緞帶帽", 220], ["極光月亮帽", 280], ["水晶花冠帽", 180], ["櫻花月亮帽", 240], ["星環魔法帽", 300], ["雲朵月亮帽", 200], ["愛心皇冠帽", 260], ["花瓣水晶帽", 160], ["雪花毛毛帽", 220], ["紫寶石蝴蝶結帽", 320], ["玫瑰蕾絲帽", 220], ["天使月亮帽", 280], ["紅色皇冠帽", 340], ["紫丁香花帽", 240], ["鈴蘭蝴蝶帽", 300], ["星星蝴蝶結帽", 200], ["愛心蕾絲帽", 260], ["紫水晶星環帽", 320], ["百合月亮帽", 220]], "cape": [["星星蝴蝶結披風", 180], ["粉紅愛心披風", 240], ["極光毛毛披風", 300], ["冰晶披風", 200], ["月亮金鍊披風", 260], ["蝴蝶翅膀披風", 160], ["皇家紅披風", 220], ["櫻花水晶披風", 280], ["彩虹星光披風", 180], ["天使星星披風", 240], ["星星毛領披風", 340], ["粉紅花朵披風", 240], ["國王紅披風", 300], ["天使月亮披風", 200], ["紫色愛心披風", 260], ["綠葉花園披風", 320], ["紫色天使披風", 220], ["玫瑰蕾絲披風", 280], ["紫鑽石披風", 340], ["雪花皇冠披風", 240]], "wand": [["紫水晶皇冠杖", 200], ["星星魔法棒", 260], ["魔法鏡子", 160], ["愛心皇冠杖", 220], ["月亮雲朵杖", 280], ["紫花水晶杖", 180], ["冰鑽魔杖", 240], ["魔法書", 300], ["城堡水晶球", 200], ["星光提燈", 260], ["紫水晶魔杖", 200], ["金月亮魔杖", 260], ["愛心寶石杖", 320], ["彩虹花朵杖", 220], ["星星緞帶棒", 280], ["天使魔鏡", 340], ["天使愛心杖", 240], ["彩虹水晶杖", 300], ["蝴蝶結星星杖", 200], ["蝴蝶香水瓶", 260]]};
+Object.entries(NEW_GEAR).forEach(([k, list]) => list.forEach(([name, price], i) => SHOP[k].items.push({ id: `${k}_${i + 10}`, name, price, isNew: true })));
 const GEAR = ['hat', 'cape', 'wand'];
 const itemOf = (cat, id) => SHOP[cat].items.find(x => x.id === id);
 const owns = (cat, id) => (S.inv[cat] || []).includes(id);
@@ -1448,9 +1464,13 @@ function buildShop() {
   npc.innerHTML = `<div class="body"><img src="${npcURL('raccoon_full')}" alt="浣熊木匠阿木"></div>`;
   const tag = el('div', 'plate shoptag', s, '浣熊木匠・阿木'); place(tag, 220, 945);
   const bub = el('div', 'bubble2 hide', s); place(bub, 30, 268, 430); let bT = null;
-  function say(text, face = 'happy', ms = 3800) { bub.innerHTML = `<img src="${npcURL('raccoon_' + face)}" alt=""><span>${esc(text)}</span>`; bub.classList.remove('hide', 'pop'); void bub.offsetWidth; bub.classList.add('pop'); clearTimeout(bT); if (ms) bT = setTimeout(() => bub.classList.add('hide'), ms); }
-  const act = cls => { npc.classList.remove('cheer', 'no'); void npc.offsetWidth; npc.classList.add(cls); setTimeout(() => npc.classList.remove(cls), 900); };
-  btn(s, 'hot rect', 60, 470, 320, 460, () => { act('cheer'); say(['每一件家具都是我親手做的喔！', '金幣不夠的話，去各館答題就能賺金幣！', '買了的東西都會放進背包裡。', '棉花的裁縫攤還在準備中，帽子、披風和法杖今天先由我幫忙賣！'][rnd(4)], 'happy'); }, '阿木');
+  // 綿羊裁縫・棉花：帽子、披風、法杖由她來賣
+  const sheep = el('div', 'actor npc', s); place(sheep, 40, 470, 380, 470); sheep.innerHTML = `<div class="body"><img src="${npcURL('sheep_full')}" alt="綿羊裁縫棉花"></div>`; sheep.style.display = 'none';
+  let keeper = 'raccoon';
+  function setKeeper(k) { keeper = k; npc.style.display = k === 'raccoon' ? '' : 'none'; sheep.style.display = k === 'sheep' ? '' : 'none'; tag.textContent = k === 'sheep' ? '綿羊裁縫・棉花' : '浣熊木匠・阿木'; }
+  function say(text, face = 'happy', ms = 3800) { bub.innerHTML = `<img src="${npcURL(keeper + '_' + face)}" alt=""><span>${esc(text)}</span>`; bub.classList.remove('hide', 'pop'); void bub.offsetWidth; bub.classList.add('pop'); clearTimeout(bT); if (ms) bT = setTimeout(() => bub.classList.add('hide'), ms); }
+  const act = cls => { const a = keeper === 'sheep' ? sheep : npc; a.classList.remove('cheer', 'no'); void a.offsetWidth; a.classList.add(cls); setTimeout(() => a.classList.remove(cls), 900); };
+  btn(s, 'hot rect', 60, 470, 320, 460, () => { act('cheer'); say(keeper === 'sheep' ? ['帽子、披風和法杖都是我親手縫的喔～', '標著「新」的是剛做好的新款！', '金幣不夠的話，去各館答題就能賺金幣！'][rnd(3)] : ['每一件家具都是我親手做的喔！', '金幣不夠的話，去各館答題就能賺金幣！', '買了的東西都會放進背包裡。'][rnd(3)], 'happy'); }, '店長');
   // 商品櫃
   const panel = el('div', 'shoppanel', s); place(panel, 470, 128, 958, 940);
   const PER = 8; let cat = 'furn', page = 0;
@@ -1459,13 +1479,14 @@ function buildShop() {
     const tabs = Object.keys(SHOP).map(k => `<button class="stab ${k === cat ? 'on' : ''}" data-cat="${k}">${SHOP[k].name}</button>`).join('');
     const cards = items.slice(page * PER, page * PER + PER).map(it => {
       const own = owns(cat, it.id), on = cat !== 'furn' && S.equip[cat] === it.id;
-      return `<button class="sitem ${own ? 'owned' : ''} ${on ? 'worn' : ''}" data-id="${it.id}"><img src="${cat === 'furn' ? shopURL(it.id) : itemThumb(cat, it.id)}" alt="" loading="lazy"><b>${esc(it.name)}</b>` +
+      return `<button class="sitem ${own ? 'owned' : ''} ${on ? 'worn' : ''}" data-id="${it.id}">${it.isNew && !own ? '<i class="snew">新</i>' : ''}<img src="${cat === 'furn' ? shopURL(it.id) : itemThumb(cat, it.id)}" alt="" loading="lazy"><b>${esc(it.name)}</b>` +
         (own ? `<span class="tagown">${cat === 'furn' ? '已擁有' : on ? '穿戴中' : '點一下穿上'}</span>` : `<span class="price">${coinIc}${it.price}</span>`) + '</button>';
     }).join('');
     const foot = cat === 'furn' ? `<span class="shint">家具會放進背包，回兔兔小屋就能擺進家裡！</span>` : `<span class="shint">穿戴中</span>${outfitRow()}`;
     panel.innerHTML = `<div class="stabs">${tabs}</div><div class="sgrid">${cards}</div><div class="sfoot"><button class="spg" data-pg="-1" ${page ? '' : 'disabled'} aria-label="上一頁">◀</button><div class="smid">${foot}</div><span class="spn">${page + 1} / ${pages}</span><button class="spg" data-pg="1" ${page < pages - 1 ? '' : 'disabled'} aria-label="下一頁">▶</button></div>`;
     panel.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { SFX.tap(); cat = b.dataset.cat; page = 0; render();
-      if (cat === 'furn') say('這些都是我做的家具，慢慢挑喔！', 'happy'); else say('棉花的裁縫攤還在準備中，今天由我幫她顧店！', 'wow'); });
+      setKeeper(cat === 'furn' ? 'raccoon' : 'sheep');
+      if (cat === 'furn') say('這些都是我做的家具，慢慢挑喔！', 'happy'); else say('歡迎來到棉花的裁縫攤！有 20 件新做好的小物喔～', 'wow'); });
     panel.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { SFX.tap(); page += +b.dataset.pg; render(); });
     panel.querySelectorAll('.sitem').forEach(b => b.onclick = () => { SFX.tap(); pick(itemOf(cat, b.dataset.id)); });
   }
@@ -1491,7 +1512,7 @@ function buildShop() {
     });
   }
   shopUI = { render };
-  onShow.shop = () => { render(); setTimeout(() => say(`歡迎光臨！我是木匠阿木。${KID ? KID.nick + '，' : ''}今天想買什麼呢？`, 'happy', 3600), 400); };
+  onShow.shop = () => { setKeeper(cat === 'furn' ? 'raccoon' : 'sheep'); render(); setTimeout(() => say(`歡迎光臨！我是木匠阿木。${KID ? KID.nick + '，' : ''}今天想買什麼呢？`, 'happy', 3600), 400); };
 }
 
 /* ================= 任務徽章 ================= */
@@ -2012,8 +2033,10 @@ function setParentPin(fn, note, reset) {
   });
 }
 /* 紙娃娃編輯器：左邊選動物和顏色，右邊選頭飾、眼鏡、背飾，中間舞台即時預覽 */
+const lookOf = st => Object.assign({ c: st.c, head: st.head, face: st.face, back: st.back }, st.animal === 'cat' ? { eye: st.eye, mouth: st.mouth } : {});
 function paperDoll(init, onDone, onCancel, opts = {}) {
-  const st = Object.assign({ animal: 'bunny', c: 0, head: '', face: '', back: '' }, init || {});
+  const st = Object.assign({ animal: 'bunny', c: 0, head: '', face: '', back: '', eye: '', mouth: '' }, init || {});
+  let fmode = 'acc';
   showGate('', true, ' '); gate.classList.add('editor'); gate.style.setProperty('--src', `url("${vq('img/editor_bg.webp')}")`);
   const L = gateLayer; L.innerHTML = '';
   const done = () => { gate.classList.remove('editor'); gate.style.setProperty('--src', `url("${IMG.gate}")`); };
@@ -2022,8 +2045,9 @@ function paperDoll(init, onDone, onCancel, opts = {}) {
   const colBox = el('div', 'pd-cols', L); place(colBox, 84, 606, 304, 276);
   const secs = { head: [952, 336, 412, 108], face: [952, 534, 412, 106], back: [952, 727, 412, 128] };
   const secEl = {}; Object.entries(secs).forEach(([k, bx]) => { secEl[k] = el('div', 'pd-opts', L); place(secEl[k], ...bx); });
-  const lab = (t, x, y) => { const d = el('div', 'pd-lab', L, t); place(d, x, y, 170, 30); };
-  lab('頭飾', 950, 290); lab('眼鏡', 950, 488); lab('背飾', 950, 681);
+  const lab = (t, x, y) => { const d = el('div', 'pd-lab', L, t); place(d, x, y, 170, 30); return d; };
+  const labs = [lab('頭飾', 950, 290), lab('眼鏡', 950, 488), lab('背飾', 950, 681)];
+  const modeBox = el('div', 'pd-mode', L); place(modeBox, 968, 862, 380, 54);
   const stageBox = el('div', 'pd-stage', L); place(stageBox, 487, 300, 340, 480);
   const nameTip = el('div', 'pd-tip', L, '點選左右兩邊，打扮你的角色！'); place(nameTip, 447, 228, 420, 50);
   const okBtn = el('button', 'pd-ok', L, opts.okText || '下一步'); place(okBtn, 480, 912, 380, 88);
@@ -2035,16 +2059,27 @@ function paperDoll(init, onDone, onCancel, opts = {}) {
     colBox.classList.toggle('few', paperCount(st.animal) <= 4);
     colBox.innerHTML = Array.from({ length: paperCount(st.animal) }, (_, i) => `<button class="pd-col ${i === st.c ? 'on' : ''}" data-c="${i}" aria-label="${colorName(st.animal, i)}"><img src="${paperURL(st.animal, i)}" alt=""></button>`).join('');
     colBox.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { st.c = +b.dataset.c; SFX.tap(); draw(); });
-    Object.keys(secs).forEach(k => {
+    const isCat = st.animal === 'cat'; if (!isCat) fmode = 'acc';
+    modeBox.style.display = isCat ? '' : 'none';
+    modeBox.innerHTML = `<button data-fm="acc" class="${fmode === 'acc' ? 'on' : ''}">配件</button><button data-fm="face" class="${fmode === 'face' ? 'on' : ''}">表情</button>`;
+    modeBox.querySelectorAll('[data-fm]').forEach(b => b.onclick = () => { fmode = b.dataset.fm; SFX.tap(); draw(); });
+    labs[0].textContent = fmode === 'face' ? '眼睛' : '頭飾'; labs[1].textContent = fmode === 'face' ? '嘴巴' : '眼鏡'; labs[2].style.visibility = fmode === 'face' ? 'hidden' : ''; secEl.back.style.visibility = fmode === 'face' ? 'hidden' : '';
+    if (fmode === 'face') {
+      const c = st.c || 0;
+      const row = (k, key, img) => { secEl[key].innerHTML = [`<button class="pd-opt ${st[k] === '' ? 'on' : ''}" data-v=""><span>原本</span></button>`].concat(Array.from({ length: 10 }, (_, i) => `<button class="pd-opt fx ${st[k] === i ? 'on' : ''}" data-v="${i}">${img(i)}</button>`)).join('');
+        secEl[key].querySelectorAll('[data-v]').forEach(b => b.onclick = () => { st[k] = b.dataset.v === '' ? '' : +b.dataset.v; SFX.tap(); draw(); bounce(); }); };
+      row('eye', 'head', i => `<img src="${faceURL(c, 'e' + i + 'L')}" alt=""><img src="${faceURL(c, 'e' + i + 'R')}" alt="">`);
+      row('mouth', 'face', i => `<img src="${faceURL(c, 'm' + i)}" alt="">`);
+    } else Object.keys(secs).forEach(k => {
       secEl[k].innerHTML = PAPER_OPTS[k].map(([v, nm]) => `<button class="pd-opt ${st[k] === v ? 'on' : ''}" data-v="${v}" aria-label="${nm}">${v ? `<img src="${accURL(v)}" alt="">` : '<span>不戴</span>'}</button>`).join('');
       secEl[k].querySelectorAll('[data-v]').forEach(b => b.onclick = () => { st[k] = b.dataset.v; SFX.tap(); draw(); bounce(); });
     });
     const D = DOLL[st.animal] || DOLL.bunny, kk = 92 / (97.7 - D.bodyTop);
-    stageBox.innerHTML = `<div class="sprite doll"><div class="dollbox" style="height:${(kk * 100).toFixed(1)}%;bottom:${(-2.3 * kk).toFixed(1)}%">${dollHTML(st.animal, {}, { c: st.c, head: st.head, face: st.face, back: st.back })}</div></div>`;
+    stageBox.innerHTML = `<div class="sprite doll"><div class="dollbox" style="height:${(kk * 100).toFixed(1)}%;bottom:${(-2.3 * kk).toFixed(1)}%">${dollHTML(st.animal, {}, lookOf(st))}</div></div>`;
   }
   function bounce() { stageBox.classList.remove('hop'); void stageBox.offsetWidth; stageBox.classList.add('hop'); }
   stageBox.onclick = () => { SFX.ok(); bounce(); };
-  okBtn.onclick = () => { SFX.level(); done(); onDone({ animal: st.animal, look: { c: st.c, head: st.head, face: st.face, back: st.back } }); };
+  okBtn.onclick = () => { SFX.level(); done(); onDone({ animal: st.animal, look: lookOf(st) }); };
   draw();
 }
 // 遊戲中重新打扮（不換動物，避免進度和裝備對不上）
